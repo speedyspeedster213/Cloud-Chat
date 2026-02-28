@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Friends Cloud Chat</title>
+  <style>
+    body { margin:0; font-family:Arial; background:#0d1117; color:white; height:100vh; display:flex; }
+
+    /* Landing / Login Screen */
+    #login-screen {
+      position:fixed;
+      inset:0;
+      background:#0d1117;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:16px;
+      z-index:20;
+    }
+    #login-box {
+      background:#161b22;
+      border:1px solid #30363d;
+      border-radius:12px;
+      padding:24px 28px;
+      width:320px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    }
+    #login-box h1 {
+      margin:0 0 12px 0;
+      font-size:20px;
+      text-align:center;
+    }
+    #login-box p {
+      margin:0 0 16px 0;
+      font-size:13px;
+      color:#8b949e;
+      text-align:center;
+    }
+    .login-input {
+      width:100%;
+      padding:10px 12px;
+      margin-bottom:10px;
+      border-radius:8px;
+      border:1px solid #30363d;
+      background:#0d1117;
+      color:white;
+      font-size:14px;
+    }
+    #login-btn {
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      background:#238636;
+      color:white;
+      font-size:15px;
+      cursor:pointer;
+      font-weight:bold;
+      margin-top:4px;
+    }
+    #login-note {
+      margin-top:10px;
+      font-size:12px;
+      color:#8b949e;
+      text-align:center;
+    }
+
+    /* Username Screen */
+    #username-screen {
+      position:fixed;
+      inset:0;
+      background:#0d1117;
+      display:none;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:20px;
+      z-index:10;
+    }
+    #username-input {
+      padding:12px 16px;
+      border-radius:8px;
+      border:1px solid #30363d;
+      background:#161b22;
+      color:white;
+      width:250px;
+      font-size:16px;
+      text-align:center;
+    }
+    #enter-btn {
+      padding:10px 20px;
+      border:none;
+      border-radius:8px;
+      background:#238636;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    #sidebar {
+      width: 220px;
+      background:#161b22;
+      border-right:1px solid #30363d;
+      display:flex;
+      flex-direction:column;
+    }
+    #sidebar h2 {
+      margin:0; padding:16px; font-size:18px; border-bottom:1px solid #30363d;
+    }
+    .room {
+      padding:12px 16px;
+      cursor:pointer;
+      border-bottom:1px solid #21262d;
+    }
+    .room:hover { background:#21262d; }
+    .room.active { background:#238636; }
+
+    #main {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      padding:10px 16px;
+      background:#161b22;
+      border-bottom:1px solid #30363d;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    #messages {
+      flex:1;
+      overflow-y:auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .msg {
+      padding:10px 14px;
+      background:#21262d;
+      border-radius:10px;
+      max-width:70%;
+    }
+    .me {
+      background:#238636;
+      align-self:flex-end;
+    }
+
+    #input-bar {
+      display:flex;
+      padding:10px;
+      background:#161b22;
+      border-top:1px solid #30363d;
+      gap:8px;
+    }
+    #message-input {
+      flex:1;
+      padding:10px;
+      border-radius:999px;
+      border:1px solid #30363d;
+      background:#0d1117;
+      color:white;
+    }
+    #send-btn {
+      padding:10px 20px;
+      border-radius:999px;
+      border:none;
+      background:#238636;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    /* Dropdown */
+    #dropdownMenu {
+      position:absolute;
+      top:60px;
+      right:20px;
+      background:#1a1f24;
+      color:white;
+      padding:8px 0;
+      border-radius:6px;
+      width:140px;
+      display:none;
+      box-shadow:0 4px 12px rgba(0,0,0,0.4);
+      z-index:2000;
+    }
+    #dropdownMenu div {
+      padding:10px 14px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    #dropdownMenu div:hover {
+      background:#2a2f35;
+    }
+
+    /* Change PIN Modal */
+    #changePinModal {
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.55);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:3000;
+    }
+    #changePinModal .modal-box {
+      background:rgba(255,255,255,0.85);
+      padding:20px;
+      border-radius:12px;
+      width:300px;
+      backdrop-filter:blur(6px);
+      color:black;
+    }
+    #changePinModal input {
+      width:100%;
+      padding:10px;
+      margin-bottom:10px;
+      border-radius:6px;
+      border:1px solid #ccc;
+    }
+    #changePinModal button {
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:6px;
+      margin-bottom:8px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div id="login-box">
+    <h1>Friends Cloud Chat</h1>
+    <p>Sign in with your email and 4‑digit PIN.<br/>New here? A PIN will be created for you.</p>
+    <input id="login-email" class="login-input" type="email" placeholder="Email" />
+    <input id="login-pin" class="login-input" type="password" maxlength="4" placeholder="4-digit PIN" />
+    <button id="login-btn">Enter Cloud Chat</button>
+    <div id="login-note">Your PIN is stored securely as a hash.</div>
+  </div>
+</div>
+
+<!-- USERNAME SCREEN -->
+<div id="username-screen">
+  <h1>Choose your display name</h1>
+  <input id="username-input" placeholder="Your name..." />
+  <button id="enter-btn">Enter Chat</button>
+</div>
+
+<div id="sidebar">
+  <h2>Chats</h2>
+  <div class="room active" data-room="general">General Chat</div>
+  <div class="room" data-room="racine">Racine</div>
+  <div class="room" data-room="friend1">Friend 1</div>
+  <div class="room" data-room="friend2">Friend 2</div>
+</div>
+
+<div id="main">
+  <header>
+    <strong id="room-title">General Chat</strong>
+    <span style="display:flex; align-items:center;">
+      <span id="current-user"></span>
+      <span id="menuButton" style="margin-left:12px; cursor:pointer; font-size:20px;">⋮</span>
+    </span>
+  </header>
+
+  <div id="messages"></div>
+
+  <div id="input-bar">
+    <input id="message-input" placeholder="Type a message..." />
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<!-- Dropdown -->
+<div id="dropdownMenu">
+  <div id="changePinOption">Change PIN</div>
+</div>
+
+<!-- Change PIN Modal -->
+<div id="changePinModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Change PIN</h3>
+
+    <input id="currentPinInput" type="password" maxlength="4" placeholder="Current PIN">
+    <input id="newPinInput" type="password" maxlength="4" placeholder="New PIN">
+
+    <button id="confirmPinChange" style="background:#238636; color:white;">Confirm</button>
+    <button id="cancelPinChange" style="background:#aaa; color:black;">Cancel</button>
+  </div>
+</div>
+
+<!-- Firebase v8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyDK7GBSoTpW-6KC49FixZ_XwnSgs7cn3VU",
+  authDomain: "chat-discord-3a3bf.firebaseapp.com",
+  projectId: "chat-discord-3a3bf",
+  storageBucket: "chat-discord-3a3bf.appspot.com",
+  messagingSenderId: "741701006412",
+  appId: "1:741701006412:web:8798103cb040af0ee04b29",
+  measurementId: "G-LH15HMLLB7",
+  databaseURL: "https://chat-discord-3a3bf-default-rtdb.firebaseio.com"
+});
+
+const db = firebase.database();
+const fs = firebase.firestore();
+
+let email = "";
+let username = "";
+let currentRoom = "general";
+let currentListener = null;
+
+const loginScreen = document.getElementById("login-screen");
+const loginEmail = document.getElementById("login-email");
+const loginPin = document.getElementById("login-pin");
+const loginBtn = document.getElementById("login-btn");
+
+const usernameScreen = document.getElementById("username-screen");
+const usernameInput = document.getElementById("username-input");
+const enterBtn = document.getElementById("enter-btn");
+const currentUserEl = document.getElementById("current-user");
+
+const messagesEl = document.getElementById("messages");
+const inputEl = document.getElementById("message-input");
+const sendBtn = document.getElementById("send-btn");
+const roomTitleEl = document.getElementById("room-title");
+
+/* HASH FUNCTION */
+async function hashPIN(pin) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pin);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/* LOGIN FLOW */
+loginBtn.onclick = async () => {
+  const mail = loginEmail.value.trim().toLowerCase();
+  const pin = loginPin.value.trim();
+
+  if (!mail || !pin) return alert("Enter email and PIN.");
+  if (pin.length !== 4) return alert("PIN must be 4 digits.");
+
+  email = mail;
+  const pinHash = await hashPIN(pin);
+  const docRef = fs.collection("userPins").doc(email);
+  const doc = await docRef.get();
+
+  if (!doc.exists) {
+    // New user: create account with this PIN
+    await docRef.set({ pinHash });
+  } else {
+    // Existing user: verify PIN
+    if (doc.data().pinHash !== pinHash) {
+      return alert("Incorrect PIN.");
+    }
+  }
+
+  // Move to username screen
+  loginScreen.style.display = "none";
+  usernameScreen.style.display = "flex";
+
+  // Suggest username from email
+  const suggested = email.split("@")[0];
+  usernameInput.value = suggested;
+};
+
+/* USERNAME CONFIRM */
+enterBtn.onclick = () => {
+  const name = usernameInput.value.trim();
+  if (!name) return;
+
+  username = name;
+  currentUserEl.textContent = "Logged in as: " + username;
+  usernameScreen.style.display = "none";
+};
+
+function addMessage(user, text, self=false) {
+  const div = document.createElement("div");
+  div.className = "msg" + (self ? " me" : "");
+  div.textContent = user + ": " + text;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function loadRoom(room) {
+  currentRoom = room;
+  roomTitleEl.textContent = room;
+  messagesEl.innerHTML = "";
+
+  if (currentListener) currentListener.off();
+
+  const roomRef = db.ref("rooms/" + room);
+  currentListener = roomRef;
+
+  roomRef.on("child_added", snapshot => {
+    const msg = snapshot.val();
+    addMessage(msg.user, msg.text, msg.user === username);
+  });
+}
+
+function sendMessage() {
+  if (!username) return alert("Finish login first!");
+
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  db.ref("rooms/" + currentRoom).push({
+    user: username,
+    text: text,
+    timestamp: Date.now()
+  });
+
+  inputEl.value = "";
+}
+
+sendBtn.onclick = sendMessage;
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMessage();
+});
+
+document.querySelectorAll(".room").forEach(roomEl => {
+  roomEl.onclick = () => {
+    document.querySelectorAll(".room").forEach(r => r.classList.remove("active"));
+    roomEl.classList.add("active");
+    loadRoom(roomEl.dataset.room);
+  };
+});
+
+loadRoom("general");
+
+/* DROPDOWN */
+document.getElementById("menuButton").onclick = () => {
+  const menu = document.getElementById("dropdownMenu");
+  menu.style.display = (menu.style.display === "none" || menu.style.display === "") ? "block" : "none";
+};
+
+/* OPEN CHANGE PIN MODAL */
+document.getElementById("changePinOption").onclick = () => {
+  document.getElementById("dropdownMenu").style.display = "none";
+  document.getElementById("changePinModal").style.display = "flex";
+};
+
+/* CLOSE MODAL */
+document.getElementById("cancelPinChange").onclick = () => {
+  document.getElementById("changePinModal").style.display = "none";
+};
+
+/* CHANGE PIN */
+document.getElementById("confirmPinChange").onclick = async () => {
+  if (!email) return alert("You must be logged in.");
+
+  const currentPin = document.getElementById("currentPinInput").value.trim();
+  const newPin = document.getElementById("newPinInput").value.trim();
+
+  if (currentPin.length !== 4 || newPin.length !== 4) {
+    return alert("PIN must be 4 digits.");
+  }
+
+  const currentHash = await hashPIN(currentPin);
+  const newHash = await hashPIN(newPin);
+
+  const docRef = fs.collection("userPins").doc(email);
+  const doc = await docRef.get();
+
+  if (!doc.exists || doc.data().pinHash !== currentHash) {
+    return alert("Current PIN is incorrect.");
+  }
+
+  await docRef.set({ pinHash: newHash });
+
+  document.getElementById("changePinModal").style.display = "none";
+  document.getElementById("currentPinInput").value = "";
+  document.getElementById("newPinInput").value = "";
+  alert("PIN updated successfully!");
+};
+</script>
+
+</body>
+</html>
